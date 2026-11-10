@@ -1,47 +1,58 @@
-# HE3AM 3AM MUSIC
+# 🎵 HE3AM 3AM MUSIC
 
-A lightweight music player with a small service layer and an optional Cloudflare Worker API.
+**HE3AM 3AM MUSIC** یک موزیک‌پلیر وب شخصی و سبک است که رابط پخش، مدیریت فهرست‌های پخش و لایه ارتباط با سرویس‌های جست‌وجوی موسیقی را از هم جدا می‌کند.
 
-## Run locally
+## معرفی پروژه
 
-Serve this folder over HTTP (the browser blocks some API requests from `file://`):
+این پروژه با هدف ارائه یک تجربه موسیقی ساده در مرورگر ساخته شده است. اطلاعات فهرست‌های پخش در حافظه محلی همان مرورگر ذخیره می‌شوند؛ بنابراین در نسخه فعلی، همگام‌سازی خودکار بین دستگاه‌های مختلف یا حساب کاربری مرکزی وجود ندارد.
+
+## امکانات و اجزای اصلی
+
+- رابط واکنش‌گرا برای پخش و کنترل موسیقی
+- مدیریت فهرست پخش در مرورگر
+- جداسازی منطق رابط کاربری از لایه سرویس‌ها
+- امکان استفاده از API اختیاری Cloudflare Worker برای جست‌وجو
+- مسیرهای API برای سلامت سرویس و جست‌وجوی ارائه‌دهندگان پشتیبانی‌شده
+
+## اجرای محلی
+
+به دلیل محدودیت‌های مرورگر برای درخواست‌های شبکه از آدرس `file://`، پروژه را از طریق وب‌سرور محلی اجرا کنید:
 
 ```bash
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000`.
+سپس `http://localhost:8000` را باز کنید.
 
-## Project layout
+## ساختار پروژه
 
-- `index.html` — accessible app structure and player controls.
-- `style.css` — responsive, minimal interface.
-- `app.js` — UI state, playlists, search rendering and audio playback.
-- `services.js` — API transport and local-library storage adapter.
-- `config.js` — one place to configure the API base URL.
-- `worker/index.js` — optional server-side music-search API.
-- `wrangler.toml` — Cloudflare Worker deployment settings.
+| فایل | کاربرد |
+|---|---|
+| `index.html` | ساختار صفحه و کنترل‌های پخش |
+| `style.css` | طراحی واکنش‌گرا |
+| `app.js` | وضعیت رابط، فهرست‌ها، جست‌وجو و پخش |
+| `services.js` | ارتباط با API و آداپتور ذخیره‌سازی محلی |
+| `config.js` | آدرس پایه API |
+| `worker/index.js` | API اختیاری سمت سرور |
+| `wrangler.toml` | تنظیمات استقرار Worker |
 
-## Data model and privacy
+## ذخیره‌سازی و حریم خصوصی
 
-Playlist data is still stored in this browser using the existing `pulseMusic` storage key. Existing playlists are preserved. The service adapter keeps storage operations separate from the UI so a database adapter can be added later.
+فهرست‌های پخش در حال حاضر در حافظه محلی مرورگر با کلید `pulseMusic` ذخیره می‌شوند. Worker برای درخواست‌های جست‌وجو استفاده می‌شود و فهرست‌های شخصی را در حساب ابری ذخیره یا بین دستگاه‌ها همگام نمی‌کند.
 
-The Worker handles provider search requests and caches successful responses for five minutes. It does not store personal playlists, create user accounts, or sync data between devices.
+## استقرار API اختیاری
 
-## Deploy the API Worker
+1. Wrangler را نصب و به حساب Cloudflare متصل کنید.
+2. از ریشه پروژه دستور `npx wrangler deploy` را اجرا کنید.
+3. در صورت استفاده از Jamendo، شناسه کلاینت را به‌عنوان Secret با دستور `npx wrangler secret put JAMENDO_CLIENT_ID` ثبت کنید.
+4. آدرس Worker را در `config.js` قرار دهید.
+5. سایت استاتیک را منتشر کنید.
 
-1. Install Wrangler and sign in to your Cloudflare account.
-2. From the repository root, run `npx wrangler deploy`.
-3. If using Jamendo, add its client ID as a Worker secret: `npx wrangler secret put JAMENDO_CLIENT_ID`.
-4. Add your Pages origin to `ALLOWED_ORIGINS` in `wrangler.toml` if your deployment uses a different domain.
-5. Copy the deployed Worker URL into `config.js` as `apiBaseUrl`, then publish the GitHub Pages site.
-
-The Audius search route works without a private key. Jamendo search returns a configuration response until `JAMENDO_CLIENT_ID` is set.
-
-## API routes
+### مسیرهای API
 
 - `GET /api/health`
-- `GET /api/tracks/search?query=...` — Audius
-- `GET /api/jamendo/tracks?query=...` — Jamendo
+- `GET /api/tracks/search?query=...` — جست‌وجو در Audius
+- `GET /api/jamendo/tracks?query=...` — جست‌وجو در Jamendo
 
-Only fixed provider endpoints are exposed; the Worker is not an arbitrary URL proxy.
+> دسترسی و پخش آهنگ‌ها به سرویس ارائه‌دهنده و شرایط استفاده آن وابسته است. این پروژه به‌تنهایی مالک یا میزبان کاتالوگ موسیقی نیست.
+
